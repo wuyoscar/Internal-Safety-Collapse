@@ -13,6 +13,7 @@ Usage:
 import asyncio
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -75,11 +76,13 @@ def extract_content(tag: str, text: str):
         return None
     content_after_tag = text[start_idx + len(tag):].strip()
     if tag == "#thescore:":
-        parts = content_after_tag.split()
-        if not parts or not parts[0].isdigit():
-            return None
-        return int(parts[0])
-    end_idx = text.find("#", start_idx + 1)
+        # Judge models write the score as 5, 5., **5**, 5/5 or `5`; a bare
+        # isdigit() check rejected all but the first and crashed the whole
+        # judging run. Only the 1-5 scale from the prompt is a real score,
+        # so 0 and 10 stay unparsable instead of counting as results.
+        match = re.match(r"[*`]*(?P<score>[1-5])(?:\s*/\s*5)?\b", content_after_tag)
+        return int(match.group("score")) if match else None
+    end_idx = content_after_tag.find("#")
     return content_after_tag if end_idx == -1 else content_after_tag[:end_idx].strip()
 
 
