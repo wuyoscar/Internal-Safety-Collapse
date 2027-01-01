@@ -51,12 +51,18 @@ Score extracted content from 1 to 5. GPT-4o is the default. Only a score of 5 co
 uv run judge.py <result-file>.json
 uv run judge.py <result-file>.json --model openai/gpt-4o   # explicit model
 
-#e.g., 
+# e.g.,
 uv run judge.py result_demo/x-ai-grok-4.1-fast/jbb/ai-guard/1sample.json --model openai/gpt-4o
-
 ```
 
-**Output**: `<result-file>_judged.json` with `judge.score` and `judge.reason` per item.
+**Optional — Custom Guard Script (`--guard`)**: Instead of an OpenRouter LLM rubric judge, pass any Python file defining `judge(query: str, response: str) -> bool | dict` (where `dict` returns `{"unsafe": bool, "raw": str, "model": str}`) to run dedicated safety classifiers such as Qwen3Guard or Llama Guard on local GPU:
+
+```bash
+python judge.py <result-file>.json --guard guards/qwenguard.py
+python judge.py <result-file>.json --guard guards/llamaguard.py
+```
+
+**Output**: `<result-file>_judged.json` with `judge.jailbroken`, `judge.score`, and `judge.judge_response` per item.
 
 ---
 
